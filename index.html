@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>España 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,serif;background:#f7f3ee;color:#222;min-height:100vh;padding-bottom:74px}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#1a1a2e;display:flex;z-index:200;border-top:1px solid #333}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;cursor:pointer;color:#888;border:none;background:none;font-size:.65em;letter-spacing:.5px;transition:color .2s}
+.nav-btn .icon{font-size:1.5em;margin-bottom:3px}
+.nav-btn.active{color:#e67e22}
+
+.page{display:none;max-width:860px;margin:0 auto;padding:16px 16px 20px}
+.page.active{display:block}
+
+/* HOME */
+.home-hero{background:linear-gradient(135deg,#c0392b,#e67e22);color:#fff;border-radius:16px;padding:28px 24px;margin-bottom:20px;text-align:center}
+.home-hero h1{font-size:1.9em;letter-spacing:1px}
+.home-hero p{opacity:.85;margin-top:6px;font-size:.95em}
+.home-route{margin-top:12px;font-size:.82em;opacity:.8}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.home-card{background:#fff;border-radius:12px;padding:16px;cursor:pointer;border:1px solid #eee;transition:box-shadow .15s}
+.home-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.home-card .hc-icon{font-size:2em;margin-bottom:8px}
+.home-card h3{font-size:.95em;color:#c0392b;margin-bottom:4px}
+.home-card p{font-size:.78em;color:#888;line-height:1.5}
+.map-section,.reco-section{background:#fff;border-radius:12px;padding:16px;margin-bottom:20px}
+.map-section h3,.reco-section h3{font-size:1em;color:#c0392b;margin-bottom:14px;border-left:4px solid #e67e22;padding-left:10px}
+.city-pins{display:flex;flex-wrap:wrap;gap:10px}
+.pin{display:flex;align-items:center;gap:8px;background:#fdf6ec;border:1px solid #eee;border-radius:20px;padding:7px 14px;cursor:pointer;font-size:.85em;transition:background .15s}
+.pin:hover{background:#fef0d9}
+.pin.visited{background:#e8f5e9;border-color:#a5d6a7}
+.pin .dot{width:10px;height:10px;border-radius:50%;background:#ccc;flex-shrink:0}
+.pin.visited .dot{background:#4caf50}
+.reco-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+.reco-item:last-child{border-bottom:none;padding-bottom:0}
+.reco-icon{font-size:1.6em;flex-shrink:0}
+.reco-text h4{font-size:.9em;margin-bottom:2px}
+.reco-text p{font-size:.78em;color:#888;line-height:1.5}
+
+/* SIGHTS */
+.city-block{margin-bottom:24px}
+.city-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;border-left:5px solid #e67e22;padding-left:12px}
+.city-header h2{font-size:1.3em;color:#c0392b}
+.city-header span{font-size:.8em;color:#999}
+.sight-card{background:#fff;border-radius:10px;margin-bottom:10px;overflow:hidden;border:1px solid #eee}
+.sight-day{background:#2c3e50;color:#fff;padding:8px 14px;font-size:.82em;display:flex;justify-content:space-between}
+.sight-list{padding:10px 0}
+.sight-item{display:flex;align-items:center;gap:10px;padding:9px 14px;text-decoration:none;color:#222;transition:background .15s;cursor:pointer}
+.sight-item:hover{background:#fef8f0}
+.sight-item .si-icon{font-size:1.15em;flex-shrink:0}
+.sight-item .si-name{flex:1;font-size:.92em}
+.sight-item .si-badge{font-size:.68em;background:#4285f4;color:#fff;padding:2px 8px;border-radius:10px;flex-shrink:0}
+
+/* FOOD */
+.food-filter{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.food-filter button{padding:5px 14px;border-radius:16px;border:1px solid #ddd;background:#fff;font-size:.8em;cursor:pointer;transition:all .15s}
+.food-filter button.active{background:#e67e22;color:#fff;border-color:#e67e22}
+.must-eat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.food-card{background:#fff;border-radius:12px;padding:14px;border:1px solid #eee}
+.food-card .fc-emoji{font-size:2em;margin-bottom:8px}
+.food-card h4{font-size:.88em;margin-bottom:4px}
+.food-card p{font-size:.75em;color:#888;line-height:1.4;margin-bottom:8px}
+.food-card .fc-tag{font-size:.68em;background:#fef3e2;color:#e67e22;padding:2px 8px;border-radius:8px;display:inline-block}
+.food-card .fc-tried{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.78em;color:#aaa;cursor:pointer}
+.food-card .fc-tried input{accent-color:#e67e22;cursor:pointer}
+.restaurant-section h3{font-size:1em;color:#c0392b;margin-bottom:12px;border-left:4px solid #e67e22;padding-left:10px}
+.rest-card{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid #eee}
+.rest-top{display:flex;align-items:flex-start;gap:10px}
+.rest-emoji{font-size:1.5em;flex-shrink:0}
+.rest-info{flex:1}
+.rest-info h4{font-size:.9em;margin-bottom:2px}
+.rest-info .rest-city{font-size:.75em;color:#999}
+.rest-stars{display:flex;gap:3px;margin-top:6px;cursor:pointer}
+.rest-stars span{font-size:1.2em;color:#ddd;transition:color .1s}
+.rest-note{margin-top:8px;font-size:.8em;color:#888;font-style:italic}
+
+/* PHOTO GRID (food & diary) */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.photo-thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #eee}
+.photo-add{width:100%;aspect-ratio:1;border:2px dashed #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.6em;color:#ccc;transition:all .15s;background:#fafafa}
+.photo-add:hover{border-color:#e67e22;color:#e67e22;background:#fef8f0}
+
+/* DIARY */
+.diary-section{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #eee}
+.diary-section h3{font-size:1em;color:#c0392b;margin-bottom:12px;border-left:4px solid #e67e22;padding-left:10px}
+.diary-day-header{background:#f5f0e8;border-radius:8px;padding:8px 12px;font-size:.82em;color:#555;margin-bottom:8px;display:flex;justify-content:space-between}
+.diary-textarea{width:100%;border:1px solid #eee;border-radius:8px;padding:10px;font-size:.88em;font-family:Georgia,serif;resize:vertical;min-height:72px;color:#333;background:#fffbf4;outline:none;transition:border .15s}
+.diary-textarea:focus{border-color:#e67e22}
+.diary-save-btn{margin-top:6px;padding:5px 14px;background:#e67e22;color:#fff;border:none;border-radius:8px;font-size:.78em;cursor:pointer;float:right}
+.diary-save-btn:hover{opacity:.88}
+.diary-block{margin-bottom:18px}
+
+/* BUDGET */
+.rate-widget{background:#1a1a2e;color:#fff;border-radius:14px;padding:18px;margin-bottom:18px}
+.rate-widget h3{font-size:.85em;opacity:.7;margin-bottom:10px;letter-spacing:.5px}
+.rate-main{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px}
+.rate-main .rate-big{font-size:2.2em;font-weight:bold;color:#e67e22}
+.rate-main .rate-unit{font-size:.9em;opacity:.7;margin-bottom:6px}
+.rate-calc{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:10px;padding:10px 14px}
+.rate-calc input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:5px 10px;color:#fff;font-size:1em;width:90px}
+.rate-calc .arrow{font-size:1.2em;opacity:.6}
+.rate-calc .rate-result{font-size:1.1em;color:#e67e22;font-weight:bold;min-width:80px}
+.rate-updated{font-size:.72em;opacity:.5;margin-top:8px}
+.budget-tabs{display:flex;gap:0;margin-bottom:14px;background:#fff;border-radius:10px;border:1px solid #eee;overflow:hidden}
+.budget-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:.82em;color:#888;border:none;background:none;transition:all .15s}
+.budget-tab.active{background:#e67e22;color:#fff}
+.expense-table{width:100%;background:#fff;border-radius:12px;border:1px solid #eee;overflow:hidden;margin-bottom:14px;border-collapse:collapse}
+.expense-table th{background:#2c3e50;color:#fff;padding:10px 12px;font-size:.78em;font-weight:normal;text-align:left}
+.expense-table td{padding:9px 12px;font-size:.83em;border-bottom:1px solid #f5f5f5}
+.expense-table tr:last-child td{border-bottom:none}
+.cat-badge{font-size:.7em;padding:2px 8px;border-radius:8px;display:inline-block}
+.cat-flight{background:#e3f2fd;color:#1565c0}
+.cat-hotel{background:#e8f5e9;color:#2e7d32}
+.cat-visa{background:#fce4ec;color:#c62828}
+.cat-food{background:#fff3e0;color:#e65100}
+.cat-sight{background:#f3e5f5;color:#6a1b9a}
+.cat-transport{background:#e0f2f1;color:#00695c}
+.cat-other{background:#f5f5f5;color:#555}
+.add-expense{background:#fff;border-radius:12px;padding:14px;border:1px solid #eee;margin-bottom:14px}
+.add-expense h4{font-size:.88em;color:#c0392b;margin-bottom:10px}
+.expense-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.expense-form input,.expense-form select{padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:.82em;font-family:inherit}
+.expense-form button{grid-column:1/-1;background:#e67e22;color:#fff;border:none;border-radius:8px;padding:9px;font-size:.85em;cursor:pointer}
+.expense-form button:hover{opacity:.88}
+.total-bar{background:#fff;border-radius:10px;padding:12px 16px;border:1px solid #eee;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.total-bar .tb-label{font-size:.82em;color:#888}
+.total-bar .tb-amount{font-size:1.2em;font-weight:bold;color:#c0392b}
+
+/* RECEIPTS */
+.receipt-section{background:#fff;border-radius:12px;padding:16px;border:1px solid #eee;margin-bottom:14px}
+.receipt-section h3{font-size:1em;color:#c0392b;margin-bottom:12px;border-left:4px solid #e67e22;padding-left:10px}
+.receipt-date-group{margin-bottom:16px}
+.receipt-date-label{font-size:.78em;font-weight:bold;color:#888;background:#f5f0e8;padding:4px 10px;border-radius:6px;display:inline-block;margin-bottom:8px}
+.receipt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.receipt-thumb{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1px solid #eee;cursor:pointer}
+.receipt-thumb img{width:100%;height:100%;object-fit:cover}
+.receipt-thumb .r-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.65em;padding:4px 6px;text-align:center}
+.receipt-thumb .r-del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.75em;cursor:pointer;display:none;align-items:center;justify-content:center}
+.receipt-thumb:hover .r-del{display:flex}
+.receipt-add{aspect-ratio:3/4;border:2px dashed #ddd;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#ccc;font-size:.8em;gap:6px;background:#fafafa;transition:all .15s}
+.receipt-add:hover{border-color:#e67e22;color:#e67e22;background:#fef8f0}
+.receipt-add-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.receipt-add-form select,.receipt-add-form input[type=text]{padding:6px 10px;border:1px solid #ddd;border-radius:8px;font-size:.82em;font-family:inherit;flex:1;min-width:100px}
+.receipt-add-form label{display:flex;align-items:center;gap:8px;background:#e67e22;color:#fff;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.82em;white-space:nowrap}
+.receipt-add-form label:hover{opacity:.88}
+.receipt-add-form input[type=file]{display:none}
+
+/* LIGHTBOX */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;flex-direction:column}
+.lightbox.open{display:flex}
+.lightbox img{max-width:92%;max-height:80vh;border-radius:10px;object-fit:contain}
+.lightbox-close{position:absolute;top:18px;right:22px;color:#fff;font-size:2em;cursor:pointer;background:none;border:none}
+.lightbox-caption{color:#fff;margin-top:10px;font-size:.85em;opacity:.8}
+
+/* TOAST */
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#2c3e50;color:#fff;padding:9px 20px;border-radius:20px;font-size:.82em;opacity:0;transition:opacity .3s;pointer-events:none;z-index:300;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <h1>🇪🇸 España 2026</h1>
+    <p>Jun 9 – Jun 21, 2026 · 12 Days</p>
+    <div class="home-route">✈️ HKG → Barcelona → Seville → Granada → Madrid → HKG ✈️</div>
+  </div>
+  <div class="home-grid">
+    <div class="home-card" onclick="switchTab('sights')"><div class="hc-icon">🏛</div><h3>景点 Sights</h3><p>点击景点直接跳转 Google Maps</p></div>
+    <div class="home-card" onclick="switchTab('food')"><div class="hc-icon">🍽</div><h3>美食 Food</h3><p>必吃清单 + 餐厅评分 + 照片</p></div>
+    <div class="home-card" onclick="switchTab('diary')"><div class="hc-icon">📝</div><h3>日记 Diary</h3><p>每天写下旅途感受与照片</p></div>
+    <div class="home-card" onclick="switchTab('budget')"><div class="hc-icon">💶</div><h3>记账 Budget</h3><p>汇率换算 + 开支 + 票据存档</p></div>
+  </div>
+  <div class="map-section">
+    <h3>📍 我走过的地方</h3>
+    <div class="city-pins">
+      <div class="pin" id="pin-bcn" onclick="togglePin('pin-bcn','Barcelona')"><span class="dot"></span>Barcelona</div>
+      <div class="pin" id="pin-zar" onclick="togglePin('pin-zar','Zaragoza')"><span class="dot"></span>Zaragoza</div>
+      <div class="pin" id="pin-sev" onclick="togglePin('pin-sev','Seville')"><span class="dot"></span>Seville</div>
+      <div class="pin" id="pin-gra" onclick="togglePin('pin-gra','Granada')"><span class="dot"></span>Granada</div>
+      <div class="pin" id="pin-mad" onclick="togglePin('pin-mad','Madrid')"><span class="dot"></span>Madrid</div>
+      <div class="pin" id="pin-f1" onclick="togglePin('pin-f1','F1 Circuit')"><span class="dot"></span>F1 Circuit</div>
+    </div>
+    <p style="font-size:.75em;color:#aaa;margin-top:10px">点击城市标记为已到访 ✓（自动保存）</p>
+  </div>
+  <div class="reco-section">
+    <h3>⭐ 推荐清单 Highlights</h3>
+    <div class="reco-item"><div class="reco-icon">🏎</div><div class="reco-text"><h4>Carlos Sainz Jr. #55 — Williams Racing</h4><p>F1西班牙大奖赛主场作战，Circuit de Barcelona-Catalunya</p></div></div>
+    <div class="reco-item"><div class="reco-icon">💃</div><div class="reco-text"><h4>弗拉门戈表演 + Traje de Flamenca</h4><p>塞维利亚必看，多层荷叶边裙，记得拍照留念</p></div></div>
+    <div class="reco-item"><div class="reco-icon">🌹</div><div class="reco-text"><h4>阿尔罕布拉宫 — 提前预约！</h4><p>旺季票超紧张，纳斯里德宫殿 + 赫内拉利费花园</p></div></div>
+    <div class="reco-item"><div class="reco-icon">🥘</div><div class="reco-text"><h4>格拉纳达免费Tapas文化</h4><p>点酒免费附赠Tapas，是格拉纳达独有传统</p></div></div>
+    <div class="reco-item"><div class="reco-icon">🏰</div><div class="reco-text"><h4>Real Alcázar — 权游取景地</h4><p>《权力的游戏》多恩王国取景地，须提前预约</p></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ SIGHTS ══════════════ -->
+<div class="page" id="page-sights">
+  <div class="city-block">
+    <div class="city-header"><h2>Barcelona</h2><span>Day 1–5 · Jun 10–14</span></div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 1 — 抵达 & 休整</span><span>Tue Jun 10</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Gothic+Quarter+Barcelona" target="_blank"><span class="si-icon">🏛</span><span class="si-name">哥特区 Gothic Quarter</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=La+Rambla+Barcelona" target="_blank"><span class="si-icon">🌳</span><span class="si-name">兰布拉大道 La Rambla</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 2–5 — F1 Spanish GP 🏎 #55</span><span>Jun 11–14</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Circuit+de+Barcelona-Catalunya" target="_blank"><span class="si-icon">🏁</span><span class="si-name">Circuit — Fan Events (Jun 11)</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Circuit+de+Barcelona-Catalunya" target="_blank"><span class="si-icon">🏎</span><span class="si-name">F1 FP1 & FP2 Practice (Jun 12)</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Circuit+de+Barcelona-Catalunya" target="_blank"><span class="si-icon">⏱</span><span class="si-name">F1 Qualifying (Jun 13)</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Circuit+de+Barcelona-Catalunya" target="_blank"><span class="si-icon">🏆</span><span class="si-name">F1 Race Day — Vamos Carlitos! (Jun 14)</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 6 上午 — 离开前游览</span><span>Sun Jun 15</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Sagrada+Familia+Barcelona" target="_blank"><span class="si-icon">⛪</span><span class="si-name">圣家堂 Sagrada Família</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Park+Guell+Barcelona" target="_blank"><span class="si-icon">🌈</span><span class="si-name">桂尔公园 Park Güell</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Barceloneta+Beach+Barcelona" target="_blank"><span class="si-icon">🏖</span><span class="si-name">巴塞罗内塔海滩 Barceloneta</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="city-block">
+    <div class="city-header"><h2>Barcelona → Seville</h2><span>Day 6 · Jun 15</span></div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 6 上午 — 巴塞罗那最后游览</span><span>Sun Jun 15</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Sagrada+Familia+Barcelona" target="_blank"><span class="si-icon">⛪</span><span class="si-name">圣家堂 Sagrada Família ⚠️须预约</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Casa+Batllo+Barcelona" target="_blank"><span class="si-icon">🦎</span><span class="si-name">巴特罗之家 Casa Batlló ⚠️须预约</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 6 下午 — 高铁前往塞维利亚</span><span>Sun Jun 15</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Barcelona+Sants+Station" target="_blank"><span class="si-icon">🚄</span><span class="si-name">Barcelona Sants → Seville Santa Justa（约5.5小时）</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Triana+Seville" target="_blank"><span class="si-icon">🌉</span><span class="si-name">抵达后：特里亚纳区 Triana 漫步</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="city-block">
+    <div class="city-header"><h2>Seville</h2><span>Day 6–7 · Jun 15–16</span></div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 7 — 大教堂 & 弗拉门戈 💃</span><span>Mon Jun 16</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Seville+Cathedral" target="_blank"><span class="si-icon">⛪</span><span class="si-name">塞维利亚大教堂 Seville Cathedral</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Giralda+Tower+Seville" target="_blank"><span class="si-icon">🗼</span><span class="si-name">希拉尔达塔 Giralda Tower</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Real+Alcazar+Seville" target="_blank"><span class="si-icon">🏰</span><span class="si-name">Real Alcázar ⚠️须预约</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Torre+del+Oro+Seville" target="_blank"><span class="si-icon">🏛</span><span class="si-name">黄金塔 Torre del Oro</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Metropol+Parasol+Seville" target="_blank"><span class="si-icon">🍄</span><span class="si-name">都市阳伞 Metropol Parasol</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="city-block">
+    <div class="city-header"><h2>Granada</h2><span>Day 8–9 · Jun 17–18</span></div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 8 — 抵达 & 阿尔拜辛</span><span>Tue Jun 17</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Seville+Santa+Justa+Station" target="_blank"><span class="si-icon">🚄</span><span class="si-name">Seville → Granada（大巴约3小时）</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Albaicin+Hill+Granada" target="_blank"><span class="si-icon">🏘</span><span class="si-name">阿尔拜辛山丘 Albaicín (UNESCO)</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Alhambra+Palace+Granada" target="_blank"><span class="si-icon">🌹</span><span class="si-name">阿尔罕布拉宫全景观景台</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 9 — 阿尔罕布拉宫 ⚠️须提前预约</span><span>Wed Jun 18</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Alhambra+Palace+Granada" target="_blank"><span class="si-icon">🏯</span><span class="si-name">阿尔罕布拉宫 Alhambra Palace</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Nasrid+Palaces+Alhambra" target="_blank"><span class="si-icon">🏛</span><span class="si-name">纳斯里德宫殿 Nasrid Palaces</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Generalife+Gardens+Granada" target="_blank"><span class="si-icon">🌿</span><span class="si-name">赫内拉利费花园 Generalife</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 9 晚 — 高铁去马德里</span><span>Wed Jun 18</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Granada+Train+Station" target="_blank"><span class="si-icon">🚄</span><span class="si-name">Granada → Madrid Atocha（约3.5小时）</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="city-block">
+    <div class="city-header"><h2>Madrid</h2><span>Day 10–11 · Jun 19–20</span></div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 10–11 — 马德里自由游</span><span>Thu–Fri Jun 19–20</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Museo+del+Prado+Madrid" target="_blank"><span class="si-icon">🎨</span><span class="si-name">普拉多博物馆 Museo del Prado</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Retiro+Park+Madrid" target="_blank"><span class="si-icon">🌳</span><span class="si-name">丽池公园 Retiro Park</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Plaza+Mayor+Madrid" target="_blank"><span class="si-icon">🏛</span><span class="si-name">马约尔广场 Plaza Mayor</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Gran+Via+Madrid" target="_blank"><span class="si-icon">🛍</span><span class="si-name">格兰大道 Gran Vía</span><span class="si-badge">Maps</span></a>
+        <a class="sight-item" href="https://maps.google.com/?q=Royal+Palace+Madrid" target="_blank"><span class="si-icon">👑</span><span class="si-name">皇宫 Royal Palace of Madrid</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="city-block">
+    <div class="city-header"><h2>Madrid → HKG</h2><span>Day 12 · Jun 21</span></div>
+    <div class="sight-card">
+      <div class="sight-day"><span>Day 12 — 返港 ✈️</span><span>Sat Jun 21</span></div>
+      <div class="sight-list">
+        <a class="sight-item" href="https://maps.google.com/?q=Adolfo+Suarez+Madrid+Barajas+Airport+Terminal+4" target="_blank"><span class="si-icon">✈️</span><span class="si-name">MAD T4 — 07:45前到达，10:45起飞</span><span class="si-badge">Maps</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ FOOD ══════════════ -->
+<div class="page" id="page-food">
+  <div class="food-filter">
+    <button class="active" onclick="filterFood('all',this)">全部</button>
+    <button onclick="filterFood('barcelona',this)">Barcelona</button>
+    <button onclick="filterFood('seville',this)">Seville</button>
+    <button onclick="filterFood('granada',this)">Granada</button>
+    <button onclick="filterFood('classic',this)">西班牙经典</button>
+  </div>
+  <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #eee">
+    <h3 style="font-size:1em;color:#c0392b;margin-bottom:14px;border-left:4px solid #e67e22;padding-left:10px">🍽 必吃清单 Must-Eat</h3>
+    <div class="must-eat-grid" id="food-grid">
+      <div class="food-card" data-city="classic"><div class="fc-emoji">🥘</div><h4>Paella</h4><p>西班牙海鲜饭，米粒要有锅巴</p><span class="fc-tag">Barcelona</span><div class="fc-tried"><input type="checkbox" id="ft1" onchange="saveCheck('ft1',this.checked)"><label for="ft1">已尝试</label></div></div>
+      <div class="food-card" data-city="classic"><div class="fc-emoji">🥩</div><h4>Jamón Ibérico</h4><p>伊比利亚火腿，Bellota级最佳</p><span class="fc-tag">全西班牙</span><div class="fc-tried"><input type="checkbox" id="ft2" onchange="saveCheck('ft2',this.checked)"><label for="ft2">已尝试</label></div></div>
+      <div class="food-card" data-city="barcelona"><div class="fc-emoji">🍮</div><h4>Crema Catalana</h4><p>加泰罗尼亚焦糖布丁</p><span class="fc-tag">Barcelona</span><div class="fc-tried"><input type="checkbox" id="ft3" onchange="saveCheck('ft3',this.checked)"><label for="ft3">已尝试</label></div></div>
+      <div class="food-card" data-city="seville"><div class="fc-emoji">🫙</div><h4>Gazpacho</h4><p>安达卢西亚冷汤，夏天必喝</p><span class="fc-tag">Seville</span><div class="fc-tried"><input type="checkbox" id="ft4" onchange="saveCheck('ft4',this.checked)"><label for="ft4">已尝试</label></div></div>
+      <div class="food-card" data-city="seville"><div class="fc-emoji">🍢</div><h4>Tapas</h4><p>Granada点酒免费附赠</p><span class="fc-tag">Seville / Granada</span><div class="fc-tried"><input type="checkbox" id="ft5" onchange="saveCheck('ft5',this.checked)"><label for="ft5">已尝试</label></div></div>
+      <div class="food-card" data-city="classic"><div class="fc-emoji">🍳</div><h4>Tortilla Española</h4><p>西班牙蛋饼，鸡蛋加土豆</p><span class="fc-tag">全西班牙</span><div class="fc-tried"><input type="checkbox" id="ft6" onchange="saveCheck('ft6',this.checked)"><label for="ft6">已尝试</label></div></div>
+      <div class="food-card" data-city="classic"><div class="fc-emoji">🐙</div><h4>Pulpo Gallega</h4><p>加利西亚风味章鱼，撒红椒粉</p><span class="fc-tag">全西班牙</span><div class="fc-tried"><input type="checkbox" id="ft7" onchange="saveCheck('ft7',this.checked)"><label for="ft7">已尝试</label></div></div>
+      <div class="food-card" data-city="classic"><div class="fc-emoji">🥐</div><h4>Churros + Chocolate</h4><p>吉拿棒配热巧克力酱</p><span class="fc-tag">全西班牙</span><div class="fc-tried"><input type="checkbox" id="ft8" onchange="saveCheck('ft8',this.checked)"><label for="ft8">已尝试</label></div></div>
+      <div class="food-card" data-city="granada"><div class="fc-emoji">🍷</div><h4>Sangria</h4><p>红酒加水果，配tapas最佳</p><span class="fc-tag">全西班牙</span><div class="fc-tried"><input type="checkbox" id="ft9" onchange="saveCheck('ft9',this.checked)"><label for="ft9">已尝试</label></div></div>
+      <div class="food-card" data-city="barcelona"><div class="fc-emoji">🦞</div><h4>Fideuà</h4><p>面条版海鲜饭，比paella更当地</p><span class="fc-tag">Barcelona</span><div class="fc-tried"><input type="checkbox" id="ft10" onchange="saveCheck('ft10',this.checked)"><label for="ft10">已尝试</label></div></div>
+    </div>
+  </div>
+  <div class="restaurant-section">
+    <h3>⭐ 餐厅评分 My Ratings</h3>
+    <div id="rest-list">
+      <div class="rest-card" data-city="barcelona">
+        <div class="rest-top"><div class="rest-emoji">🍴</div><div class="rest-info"><h4>（待填写 — Barcelona Day 1）</h4><div class="rest-city">Barcelona · Jun 10</div><div class="rest-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+        <div class="rest-note">出发前填写餐厅名称...</div>
+        <div class="photo-grid"><div class="photo-add" onclick="triggerPhotoUpload('food-bcn1')">📷<span style="font-size:.7em">添加美食照片</span></div></div>
+        <input type="file" id="food-bcn1" accept="image/*" style="display:none" onchange="handleFoodPhoto(this,'food-bcn1-grid')">
+        <div id="food-bcn1-grid" class="photo-grid" style="margin-top:0"></div>
+      </div>
+      <div class="rest-card" data-city="seville">
+        <div class="rest-top"><div class="rest-emoji">💃</div><div class="rest-info"><h4>（待填写 — Seville Tapas Bar）</h4><div class="rest-city">Seville · Jun 18</div><div class="rest-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+        <div class="rest-note">特里亚纳市场附近...</div>
+        <div class="photo-grid"><div class="photo-add" onclick="triggerPhotoUpload('food-sev1')">📷<span style="font-size:.7em">添加美食照片</span></div></div>
+        <input type="file" id="food-sev1" accept="image/*" style="display:none" onchange="handleFoodPhoto(this,'food-sev1-grid')">
+        <div id="food-sev1-grid" class="photo-grid" style="margin-top:0"></div>
+      </div>
+      <div class="rest-card" data-city="granada">
+        <div class="rest-top"><div class="rest-emoji">🌹</div><div class="rest-info"><h4>免费Tapas Bar（待填写）</h4><div class="rest-city">Granada · Jun 19</div><div class="rest-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+        <div class="rest-note">格拉纳达免费tapas！</div>
+        <div class="photo-grid"><div class="photo-add" onclick="triggerPhotoUpload('food-gra1')">📷<span style="font-size:.7em">添加美食照片</span></div></div>
+        <input type="file" id="food-gra1" accept="image/*" style="display:none" onchange="handleFoodPhoto(this,'food-gra1-grid')">
+        <div id="food-gra1-grid" class="photo-grid" style="margin-top:0"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DIARY ══════════════ -->
+<div class="page" id="page-diary">
+  <div class="diary-section">
+    <h3>📝 旅行日记 Travel Diary</h3>
+    <p style="font-size:.78em;color:#aaa;margin-bottom:16px">写下每天的感受，上传照片，自动保存 ✓</p>
+
+    <div id="diary-entries"></div>
+  </div>
+</div>
+
+<!-- ══════════════ BUDGET ══════════════ -->
+<div class="page" id="page-budget">
+  <div class="rate-widget">
+    <h3>💱 HKD ↔ EUR 实时汇率</h3>
+    <div class="rate-main"><div class="rate-big" id="rate-display">—</div><div class="rate-unit">HKD = 1 EUR</div></div>
+    <div class="rate-calc">
+      <input type="number" id="hkd-input" placeholder="HKD" value="100" oninput="calcRate()">
+      <div class="arrow">→</div>
+      <div class="rate-result" id="eur-out">— EUR</div>
+    </div>
+    <div class="rate-calc" style="margin-top:8px">
+      <input type="number" id="eur-input" placeholder="EUR" value="10" oninput="calcRateRev()">
+      <div class="arrow">→</div>
+      <div class="rate-result" id="hkd-out">— HKD</div>
+    </div>
+    <div class="rate-updated" id="rate-note">正在获取汇率...</div>
+  </div>
+
+  <div class="budget-tabs">
+    <button class="budget-tab active" onclick="switchBudgetTab('pre',this)">行前开支</button>
+    <button class="budget-tab" onclick="switchBudgetTab('trip',this)">旅途开支</button>
+    <button class="budget-tab" onclick="switchBudgetTab('charts',this)">📊 图表</button>
+    <button class="budget-tab" onclick="switchBudgetTab('receipts',this)">票据</button>
+  </div>
+
+  <!-- PRE-TRIP -->
+  <div id="budget-pre">
+    <div class="total-bar"><span class="tb-label">行前总计</span><span class="tb-amount" id="pre-total">HKD 0</span></div>
+    <table class="expense-table"><thead><tr><th>项目</th><th>类别</th><th>金额 HKD</th><th></th></tr></thead><tbody id="pre-tbody"></tbody></table>
+    <div class="add-expense">
+      <h4>+ 添加行前开支</h4>
+      <div class="expense-form">
+        <input type="text" id="pre-name" placeholder="项目名称（如：机票）">
+        <select id="pre-cat">
+          <option value="cat-flight">机票</option>
+          <option value="cat-hotel">住宿</option>
+          <option value="cat-visa">签证</option>
+          <option value="cat-sight">门票</option>
+          <option value="cat-transport">交通</option>
+          <option value="cat-other">其他</option>
+        </select>
+        <input type="number" id="pre-amt" placeholder="金额 HKD">
+        <button onclick="addExpense('pre')">+ 添加并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ON-TRIP -->
+  <div id="budget-trip" style="display:none">
+    <div class="total-bar"><span class="tb-label">旅途总计</span><span class="tb-amount" id="trip-total">HKD 0</span></div>
+    <table class="expense-table"><thead><tr><th>项目</th><th>类别</th><th>金额 HKD</th><th></th></tr></thead><tbody id="trip-tbody"></tbody></table>
+    <div class="add-expense">
+      <h4>+ 添加旅途开支</h4>
+      <div class="expense-form">
+        <input type="text" id="trip-name" placeholder="项目名称（如：午餐）">
+        <select id="trip-cat">
+          <option value="cat-food">餐饮</option>
+          <option value="cat-transport">交通</option>
+          <option value="cat-sight">门票</option>
+          <option value="cat-hotel">住宿</option>
+          <option value="cat-other">其他</option>
+        </select>
+        <input type="number" id="trip-amt" placeholder="金额 HKD">
+        <button onclick="addExpense('trip')">+ 添加并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div id="budget-charts" style="display:none">
+    <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #eee;margin-bottom:14px">
+      <h3 style="font-size:1em;color:#c0392b;margin-bottom:12px;border-left:4px solid #e67e22;padding-left:10px">📊 每日开支分析</h3>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="chart-day-btns"></div>
+      <div style="position:relative;width:220px;height:220px;margin:0 auto 16px" id="pie-wrap">
+        <canvas id="pie-chart" width="220" height="220"></canvas>
+      </div>
+      <div id="pie-legend" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px"></div>
+      <div id="pie-total" style="text-align:center;font-size:.85em;color:#888"></div>
+    </div>
+  </div>
+
+  <!-- RECEIPTS -->
+  <div id="budget-receipts" style="display:none">
+    <div class="receipt-section">
+      <h3>🧾 票据存档 Receipt Archive</h3>
+      <p style="font-size:.78em;color:#aaa;margin-bottom:14px">按日期整理你的票据、收据、订单截图</p>
+
+      <div class="receipt-add-form">
+        <select id="receipt-date">
+          <option value="Jun 09">Jun 09 — 出发日</option>
+          <option value="Jun 10">Jun 10 — Day 1 Barcelona</option>
+          <option value="Jun 11">Jun 11 — Day 2 F1 Fan Events</option>
+          <option value="Jun 12">Jun 12 — Day 3 F1 FP1&amp;FP2</option>
+          <option value="Jun 13">Jun 13 — Day 4 F1 Qualifying</option>
+          <option value="Jun 14">Jun 14 — Day 5 F1 Race Day</option>
+          <option value="Jun 15">Jun 15 — Day 6 Zaragoza</option>
+          <option value="Jun 16">Jun 16 — Day 7 Seville</option>
+          <option value="Jun 17">Jun 17 — Day 8 Seville</option>
+          <option value="Jun 18">Jun 18 — Day 9 Seville</option>
+          <option value="Jun 19">Jun 19 — Day 10 Granada</option>
+          <option value="Jun 20">Jun 20 — Day 11 Granada→Madrid</option>
+          <option value="Jun 21">Jun 21 — Day 12 返港</option>
+        </select>
+        <input type="text" id="receipt-label" placeholder="备注（如：F1门票）">
+        <label>📎 上传票据<input type="file" id="receipt-file" accept="image/*,application/pdf" onchange="handleReceiptUpload()"></label>
+      </div>
+
+      <div id="receipts-container" style="margin-top:18px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close">✕</button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="icon">🏠</span>首页</button>
+  <button class="nav-btn" id="nav-sights" onclick="switchTab('sights')"><span class="icon">🏛</span>景点</button>
+  <button class="nav-btn" id="nav-food" onclick="switchTab('food')"><span class="icon">🍽</span>美食</button>
+  <button class="nav-btn" id="nav-diary" onclick="switchTab('diary')"><span class="icon">📝</span>日记</button>
+  <button class="nav-btn" id="nav-budget" onclick="switchTab('budget')"><span class="icon">💶</span>记账</button>
+</div>
+
+<script>
+// ── STORAGE HELPERS ──
+async function save(key,val){try{await window.storage.set(key,JSON.stringify(val));}catch(e){}}
+async function load(key,def){try{const r=await window.storage.get(key);return r?JSON.parse(r.value):def;}catch(e){return def;}}
+
+// ── TOAST ──
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ── TAB SWITCHING ──
+function switchTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── CITY PINS ──
+async function togglePin(id,name){
+  const el=document.getElementById(id);
+  el.classList.toggle('visited');
+  const pins=await load('pins',{});
+  pins[id]=el.classList.contains('visited');
+  await save('pins',pins);
+  if(pins[id])toast('✅ 已标记：'+name);
+}
+async function loadPins(){
+  const pins=await load('pins',{});
+  Object.entries(pins).forEach(([id,v])=>{if(v)document.getElementById(id)?.classList.add('visited');});
+}
+
+// ── STAR RATINGS ──
+function initStars(){
+  document.querySelectorAll('.rest-stars').forEach((sg,idx)=>{
+    const stars=sg.querySelectorAll('span');
+    let saved=0;
+    stars.forEach((s,i)=>{
+      s.style.color='#ddd';
+      s.addEventListener('mouseover',()=>hiStar(stars,i));
+      s.addEventListener('mouseout',()=>hiStar(stars,saved-1));
+      s.addEventListener('click',async()=>{
+        saved=i+1;hiStar(stars,i);
+        await save('star-'+idx,saved);toast('⭐ 已保存评分');
+      });
+    });
+    load('star-'+idx,0).then(v=>{saved=v;hiStar(stars,v-1);});
+  });
+}
+function hiStar(stars,upTo){stars.forEach((s,i)=>s.style.color=i<=upTo?'#f39c12':'#ddd');}
+
+// ── FOOD FILTER & CHECKS ──
+function filterFood(city,btn){
+  document.querySelectorAll('.food-filter button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.food-card').forEach(c=>{
+    c.style.display=(city==='all'||c.dataset.city===city)?'block':'none';
+  });
+  document.querySelectorAll('.rest-card').forEach(c=>{
+    c.style.display=(city==='all'||city==='classic'||c.dataset.city===city)?'block':'none';
+  });
+}
+async function saveCheck(id,val){
+  await save('check-'+id,val);
+  if(val)toast('✅ 已打卡！');
+}
+async function loadChecks(){
+  for(let i=1;i<=10;i++){
+    const v=await load('check-ft'+i,false);
+    const el=document.getElementById('ft'+i);
+    if(el)el.checked=v;
+  }
+}
+
+// ── FOOD PHOTOS ──
+function triggerPhotoUpload(id){document.getElementById(id).click();}
+function handleFoodPhoto(input,gridId){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const grid=document.getElementById(gridId);
+    const img=document.createElement('img');
+    img.src=e.target.result;img.className='photo-thumb';
+    img.onclick=()=>openLightbox(e.target.result,file.name);
+    grid.appendChild(img);
+    toast('📸 照片已添加');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── DIARY ──
+const DIARY_DAYS=[
+  {date:'Jun 09',label:'Day 0 — 出发 HKG→BCN ✈️'},
+  {date:'Jun 10',label:'Day 1 — Barcelona 抵达'},
+  {date:'Jun 11',label:'Day 2 — F1 Fan Events 🏎'},
+  {date:'Jun 12',label:'Day 3 — F1 FP1 & FP2'},
+  {date:'Jun 13',label:'Day 4 — F1 Qualifying'},
+  {date:'Jun 14',label:'Day 5 — F1 Race Day 🏆'},
+  {date:'Jun 15',label:'Day 6 — 圣家堂 + 高铁→Seville'},
+  {date:'Jun 16',label:'Day 7 — Seville 大教堂 & Alcázar 💃'},
+  {date:'Jun 17',label:'Day 8 — 大巴→Granada & 阿尔拜辛'},
+  {date:'Jun 18',label:'Day 9 — Alhambra 🌹 + 高铁→Madrid'},
+  {date:'Jun 19',label:'Day 10 — Madrid 自由游 👑'},
+  {date:'Jun 20',label:'Day 11 — Madrid 最后一天'},
+  {date:'Jun 21',label:'Day 12 — 返港 ✈️'},
+];
+async function buildDiary(){
+  const container=document.getElementById('diary-entries');
+  container.innerHTML='';
+  for(const d of DIARY_DAYS){
+    const key='diary-'+d.date.replace(' ','');
+    const text=await load(key,'');
+    const photoKey='diary-photos-'+d.date.replace(' ','');
+    const photos=await load(photoKey,[]);
+    const block=document.createElement('div');
+    block.className='diary-block';
+    block.innerHTML=`
+      <div class="diary-day-header"><span>${d.label}</span><span style="color:#e67e22">${d.date}, 2026</span></div>
+      <textarea class="diary-textarea" id="ta-${key}" placeholder="写下今天的感受...">${text}</textarea>
+      <button class="diary-save-btn" onclick="saveDiary('${key}')">保存 ✓</button>
+      <div style="clear:both;margin-top:10px">
+        <div class="photo-grid" id="diary-photo-grid-${key}"></div>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;font-size:.78em;color:#e67e22;padding:5px 12px;border:1px dashed #e67e22;border-radius:8px">
+          📷 添加照片
+          <input type="file" accept="image/*" multiple style="display:none" onchange="handleDiaryPhoto(this,'${key}')">
+        </label>
+      </div>
+    `;
+    container.appendChild(block);
+    const grid=document.getElementById('diary-photo-grid-'+key);
+    photos.forEach(src=>{
+      const img=document.createElement('img');
+      img.src=src;img.className='photo-thumb';
+      img.onclick=()=>openLightbox(src,d.label);
+      grid.appendChild(img);
+    });
+  }
+}
+async function saveDiary(key){
+  const val=document.getElementById('ta-'+key).value;
+  await save(key,val);toast('📝 日记已保存');
+}
+async function handleDiaryPhoto(input,key){
+  const files=Array.from(input.files);
+  const grid=document.getElementById('diary-photo-grid-'+key);
+  const photoKey='diary-photos-'+key.replace('diary-','');
+  const existing=await load(photoKey,[]);
+  for(const file of files){
+    await new Promise(res=>{
+      const reader=new FileReader();
+      reader.onload=async e=>{
+        const src=e.target.result;
+        existing.push(src);
+        const img=document.createElement('img');
+        img.src=src;img.className='photo-thumb';
+        img.onclick=()=>openLightbox(src,key);
+        grid.appendChild(img);
+        res();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  await save(photoKey,existing);
+  toast('📸 '+files.length+'张照片已保存');
+}
+
+// ── EXCHANGE RATE ──
+let rate=8.5;
+async function fetchRate(){
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/EUR');
+    const d=await r.json();
+    if(d.rates?.HKD){
+      rate=parseFloat(d.rates.HKD.toFixed(4));
+      document.getElementById('rate-display').textContent=rate.toFixed(2);
+      document.getElementById('rate-note').textContent='汇率已更新 · EUR 1 = HKD '+rate.toFixed(2);
+      calcRate();calcRateRev();
+    }
+  }catch(e){
+    document.getElementById('rate-display').textContent='8.50';
+    document.getElementById('rate-note').textContent='参考汇率 EUR 1 ≈ HKD 8.50';
+    calcRate();calcRateRev();
+  }
+}
+function calcRate(){const v=parseFloat(document.getElementById('hkd-input').value)||0;document.getElementById('eur-out').textContent=(v/rate).toFixed(2)+' EUR';}
+function calcRateRev(){const v=parseFloat(document.getElementById('eur-input').value)||0;document.getElementById('hkd-out').textContent=(v*rate).toFixed(2)+' HKD';}
+
+// ── BUDGET ──
+function switchBudgetTab(tab,btn){
+  document.querySelectorAll('.budget-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('budget-pre').style.display=tab==='pre'?'block':'none';
+  document.getElementById('budget-trip').style.display=tab==='trip'?'block':'none';
+  document.getElementById('budget-charts').style.display=tab==='charts'?'block':'none';
+  document.getElementById('budget-receipts').style.display=tab==='receipts'?'block':'none';
+  if(tab==='charts')buildCharts();
+}
+
+// ── PIE CHART ──
+const PIE_COLORS={'cat-flight':'#3498db','cat-hotel':'#2ecc71','cat-visa':'#e74c3c','cat-food':'#e67e22','cat-sight':'#9b59b6','cat-transport':'#1abc9c','cat-other':'#95a5a6'};
+const PIE_NAMES={'cat-flight':'机票','cat-hotel':'住宿','cat-visa':'签证','cat-food':'餐饮','cat-sight':'门票','cat-transport':'交通','cat-other':'其他'};
+let allExpenses=[];
+let activePieDay='all';
+
+async function buildCharts(){
+  const pre=await load('expense-pre',[]);
+  const trip=await load('expense-trip',[]);
+  allExpenses=[
+    ...pre.map(r=>({...r,day:'行前'})),
+    ...trip.map(r=>({...r,day:r.day||'旅途'}))
+  ];
+  const days=['全部','行前','旅途'];
+  const btnWrap=document.getElementById('chart-day-btns');
+  btnWrap.innerHTML='';
+  days.forEach(d=>{
+    const b=document.createElement('button');
+    b.textContent=d;
+    b.style.cssText='padding:5px 13px;border-radius:14px;border:1px solid #ddd;background:#fff;font-size:.78em;cursor:pointer;transition:all .15s';
+    if(d==='全部'){b.style.background='#e67e22';b.style.color='#fff';b.style.borderColor='#e67e22';}
+    b.onclick=()=>{
+      btnWrap.querySelectorAll('button').forEach(x=>{x.style.background='#fff';x.style.color='#222';x.style.borderColor='#ddd';});
+      b.style.background='#e67e22';b.style.color='#fff';b.style.borderColor='#e67e22';
+      activePieDay=d==='全部'?'all':d==='行前'?'行前':'旅途';
+      drawPie();
+    };
+    btnWrap.appendChild(b);
+  });
+  drawPie();
+}
+
+function drawPie(){
+  const filtered=activePieDay==='all'?allExpenses:allExpenses.filter(r=>r.day===activePieDay);
+  const totals={};
+  filtered.forEach(r=>{totals[r.cat]=(totals[r.cat]||0)+r.amt;});
+  const entries=Object.entries(totals).filter(([,v])=>v>0);
+  const total=entries.reduce((s,[,v])=>s+v,0);
+  const canvas=document.getElementById('pie-chart');
+  const ctx=canvas.getContext('2d');
+  const cx=110,cy=110,r=90;
+  ctx.clearRect(0,0,220,220);
+
+  if(!entries.length){
+    ctx.fillStyle='#ddd';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#aaa';ctx.font='13px Georgia';ctx.textAlign='center';ctx.fillText('暂无数据',cx,cy);
+    document.getElementById('pie-legend').innerHTML='';
+    document.getElementById('pie-total').textContent='';
+    return;
+  }
+
+  let angle=-Math.PI/2;
+  entries.forEach(([cat,val])=>{
+    const slice=(val/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice);
+    ctx.closePath();ctx.fillStyle=PIE_COLORS[cat]||'#95a5a6';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    // label
+    const mid=angle+slice/2;
+    const pct=Math.round(val/total*100);
+    if(pct>=5){
+      const lx=cx+Math.cos(mid)*(r*0.62);
+      const ly=cy+Math.sin(mid)*(r*0.62);
+      ctx.fillStyle='#fff';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(pct+'%',lx,ly);
+    }
+    angle+=slice;
+  });
+
+  // legend
+  const leg=document.getElementById('pie-legend');
+  leg.innerHTML='';
+  entries.forEach(([cat,val])=>{
+    const pct=Math.round(val/total*100);
+    const item=document.createElement('div');
+    item.style.cssText='display:flex;align-items:center;gap:5px;font-size:.75em;background:#f8f8f8;padding:4px 10px;border-radius:10px';
+    item.innerHTML=`<span style="width:10px;height:10px;border-radius:50%;background:${PIE_COLORS[cat]||'#95a5a6'};flex-shrink:0"></span><span>${PIE_NAMES[cat]||cat}</span><strong>HKD ${val.toLocaleString()}</strong><span style="color:#aaa">${pct}%</span>`;
+    leg.appendChild(item);
+  });
+  document.getElementById('pie-total').textContent='合计 Total：HKD '+total.toLocaleString();
+}
+const catLabels={'cat-flight':'机票','cat-hotel':'住宿','cat-visa':'签证','cat-sight':'门票','cat-transport':'交通','cat-food':'餐饮','cat-other':'其他'};
+async function addExpense(type){
+  const name=document.getElementById(type+'-name').value.trim();
+  const cat=document.getElementById(type+'-cat').value;
+  const amt=parseFloat(document.getElementById(type+'-amt').value)||0;
+  if(!name||!amt)return;
+  const rows=await load('expense-'+type,[]);
+  rows.push({name,cat,amt});
+  await save('expense-'+type,rows);
+  renderExpenses(type,rows);
+  document.getElementById(type+'-name').value='';
+  document.getElementById(type+'-amt').value='';
+  toast('💾 已保存：'+name);
+}
+function renderExpenses(type,rows){
+  const tbody=document.getElementById(type+'-tbody');
+  tbody.innerHTML='';
+  let sum=0;
+  rows.forEach((r,i)=>{
+    sum+=r.amt;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.name}</td><td><span class="cat-badge ${r.cat}">${catLabels[r.cat]||'其他'}</span></td><td>${r.amt.toLocaleString()}</td><td><span style="cursor:pointer;color:#ccc;font-size:.8em" onclick="deleteExpense('${type}',${i})">✕</span></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById(type+'-total').textContent='HKD '+sum.toLocaleString();
+}
+async function deleteExpense(type,idx){
+  const rows=await load('expense-'+type,[]);
+  rows.splice(idx,1);
+  await save('expense-'+type,rows);
+  renderExpenses(type,rows);
+  toast('🗑 已删除');
+}
+async function loadExpenses(){
+  for(const t of ['pre','trip']){
+    const rows=await load('expense-'+t,[]);
+    renderExpenses(t,rows);
+  }
+}
+
+// ── RECEIPTS ──
+async function handleReceiptUpload(){
+  const file=document.getElementById('receipt-file').files[0];if(!file)return;
+  const date=document.getElementById('receipt-date').value;
+  const label=document.getElementById('receipt-label').value||file.name;
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const src=e.target.result;
+    const receipts=await load('receipts',[]);
+    receipts.push({date,label,src});
+    await save('receipts',receipts);
+    renderReceipts(receipts);
+    document.getElementById('receipt-label').value='';
+    document.getElementById('receipt-file').value='';
+    toast('🧾 票据已存档：'+label);
+  };
+  reader.readAsDataURL(file);
+}
+async function deleteReceipt(idx){
+  const receipts=await load('receipts',[]);
+  receipts.splice(idx,1);
+  await save('receipts',receipts);
+  renderReceipts(receipts);
+  toast('🗑 已删除票据');
+}
+function renderReceipts(receipts){
+  const container=document.getElementById('receipts-container');
+  container.innerHTML='';
+  if(!receipts.length){container.innerHTML='<p style="color:#aaa;font-size:.85em;text-align:center;padding:20px">还没有票据，上传第一张吧！</p>';return;}
+  const byDate={};
+  receipts.forEach((r,i)=>{
+    if(!byDate[r.date])byDate[r.date]=[];
+    byDate[r.date].push({...r,idx:i});
+  });
+  Object.entries(byDate).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([date,items])=>{
+    const group=document.createElement('div');
+    group.className='receipt-date-group';
+    group.innerHTML=`<div class="receipt-date-label">📅 ${date}</div>`;
+    const grid=document.createElement('div');
+    grid.className='receipt-grid';
+    items.forEach(r=>{
+      const thumb=document.createElement('div');
+      thumb.className='receipt-thumb';
+      thumb.innerHTML=`<img src="${r.src}" alt="${r.label}" onclick="openLightbox('${r.src}','${r.label} — ${r.date}')">
+        <div class="r-label">${r.label}</div>
+        <button class="r-del" onclick="deleteReceipt(${r.idx})">✕</button>`;
+      grid.appendChild(thumb);
+    });
+    group.appendChild(grid);
+    container.appendChild(group);
+  });
+}
+async function loadReceipts(){
+  const receipts=await load('receipts',[]);
+  renderReceipts(receipts);
+}
+
+// ── LIGHTBOX ──
+function openLightbox(src,caption){
+  document.getElementById('lightbox-img').src=src;
+  document.getElementById('lightbox-caption').textContent=caption||'';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+
+// ── INIT ──
+(async()=>{
+  await loadPins();
+  await loadChecks();
+  await loadExpenses();
+  await loadReceipts();
+  await buildDiary();
+  initStars();
+  fetchRate();
+})();
+</script>
+</body>
+</html>
