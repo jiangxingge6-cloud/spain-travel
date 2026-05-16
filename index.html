@@ -7,6 +7,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-title" content="España 🇪🇸">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Georgia,serif;background:#f7f3ee;color:#222;min-height:100vh;padding-bottom:74px}
@@ -357,7 +358,22 @@ body{font-family:Georgia,serif;background:#f7f3ee;color:#222;min-height:100vh;pa
     <button class="data-btn btn-import" onclick="document.getElementById('import-file').click()">📤 导入备份</button>
     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
   </div>
-  <p style="font-size:.75em;color:#aaa;margin:-10px 0 16px;text-align:center">定期导出备份，换设备时导入即可恢复全部数据</p>
+
+  <!-- Google Drive Sync bar -->
+  <div style="background:#fff;border-radius:12px;padding:14px;border:1px solid #eee;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:.9em;font-weight:bold;color:#2c3e50">☁️ Google Drive 云端同步</div>
+        <div style="font-size:.75em;color:#aaa;margin-top:2px" id="drive-status">未登录 — 点击登录后自动同步</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="drive-login-btn" onclick="driveLogin()" style="padding:8px 16px;background:#4285f4;color:#fff;border:none;border-radius:8px;font-size:.82em;cursor:pointer">🔑 登录 Google</button>
+        <button id="drive-save-btn" onclick="driveSaveAll()" style="padding:8px 16px;background:#34a853;color:#fff;border:none;border-radius:8px;font-size:.82em;cursor:pointer;display:none">☁️ 立即同步</button>
+        <button id="drive-load-btn" onclick="driveLoadAll()" style="padding:8px 16px;background:#ea4335;color:#fff;border:none;border-radius:8px;font-size:.82em;cursor:pointer;display:none">📂 从云端恢复</button>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:.75em;color:#aaa;margin:-10px 0 16px;text-align:center">登录后点"立即同步"保存，换设备后点"从云端恢复"</p>
 
   <div class="rate-widget">
     <h3>💱 实时汇率 Exchange Rates</h3>
@@ -456,7 +472,131 @@ body{font-family:Georgia,serif;background:#f7f3ee;color:#222;min-height:100vh;pa
 </div>
 
 <script>
-// ── localStorage helpers ──
+// ── GOOGLE DRIVE SYNC ──
+const CLIENT_ID = '972471491298-cvvgtdlr96rt2o895nmi0pue1b99mjqn.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/drive.appdata';
+const BACKUP_FILENAME = 'spain-travel-backup.json';
+let driveToken = null;
+let driveFileId = null;
+
+function driveLogin() {
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: async (resp) => {
+      if (resp.error) { toast('❌ 登录失败：' + resp.error); return; }
+      driveToken = resp.access_token;
+      document.getElementById('drive-status').textContent = '✅ 已登录 — 可以同步数据';
+      document.getElementById('drive-login-btn').style.display = 'none';
+      document.getElementById('drive-save-btn').style.display = 'inline-block';
+      document.getElementById('drive-load-btn').style.display = 'inline-block';
+      toast('✅ 已登录 Google！');
+      // auto-check if backup exists
+      await driveFindFile();
+    }
+  });
+  client.requestAccessToken();
+}
+
+async function driveFindFile() {
+  try {
+    const r = await fetch(
+      `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${BACKUP_FILENAME}'&fields=files(id,name,modifiedTime)`,
+      { headers: { Authorization: 'Bearer ' + driveToken } }
+    );
+    const d = await r.json();
+    if (d.files && d.files.length > 0) {
+      driveFileId = d.files[0].id;
+      const t = new Date(d.files[0].modifiedTime).toLocaleString('zh-HK');
+      document.getElementById('drive-status').textContent = '☁️ 云端备份存在，上次同步：' + t;
+    } else {
+      document.getElementById('drive-status').textContent = '☁️ 已登录，尚无云端备份';
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function driveSaveAll() {
+  if (!driveToken) { toast('⚠️ 请先登录 Google'); return; }
+  toast('☁️ 同步中...');
+  const data = gatherAllData();
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+
+  try {
+    if (driveFileId) {
+      // update existing
+      await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + driveToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } else {
+      // create new in appDataFolder
+      const meta = { name: BACKUP_FILENAME, parents: ['appDataFolder'] };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+      form.append('file', blob);
+      const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + driveToken },
+        body: form
+      });
+      const d = await r.json();
+      driveFileId = d.id;
+    }
+    const now = new Date().toLocaleString('zh-HK');
+    document.getElementById('drive-status').textContent = '✅ 已同步至云端 — ' + now;
+    toast('✅ 数据已同步到 Google Drive！');
+  } catch(e) { toast('❌ 同步失败，请重试'); console.error(e); }
+}
+
+async function driveLoadAll() {
+  if (!driveToken) { toast('⚠️ 请先登录 Google'); return; }
+  if (!driveFileId) { await driveFindFile(); }
+  if (!driveFileId) { toast('⚠️ 云端没有备份文件'); return; }
+  try {
+    toast('📂 正在从云端恢复...');
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+      headers: { Authorization: 'Bearer ' + driveToken }
+    });
+    const data = await r.json();
+    restoreAllData(data);
+    toast('✅ 数据已从云端恢复！正在刷新...');
+    setTimeout(() => location.reload(), 1500);
+  } catch(e) { toast('❌ 恢复失败，请重试'); console.error(e); }
+}
+
+function gatherAllData() {
+  const DATES = ['Jun09','Jun10','Jun11','Jun12','Jun13','Jun14','Jun15','Jun16','Jun17','Jun18','Jun19','Jun20','Jun21'];
+  const data = { _version: 2, _date: new Date().toISOString() };
+  ['pins','sight-checks','restaurants','expense-pre','expense-trip','receipts'].forEach(k => { data[k] = lsLoad(k, null); });
+  data.diary = {};
+  DATES.forEach(d => {
+    data.diary[d] = {
+      text: lsLoad('diary-text-' + d, ''),
+      weather: lsLoad('diary-weather-' + d, ''),
+      photos: lsLoad('diary-photos-' + d, [])
+    };
+  });
+  data.foodChecks = {};
+  for (let i = 1; i <= 10; i++) data.foodChecks['ft' + i] = lsLoad('check-ft' + i, false);
+  return data;
+}
+
+function restoreAllData(data) {
+  ['pins','sight-checks','restaurants','expense-pre','expense-trip','receipts'].forEach(k => {
+    if (data[k] !== null && data[k] !== undefined) lsSave(k, data[k]);
+  });
+  if (data.diary) {
+    Object.entries(data.diary).forEach(([d, v]) => {
+      lsSave('diary-text-' + d, v.text || '');
+      lsSave('diary-weather-' + d, v.weather || '');
+      lsSave('diary-photos-' + d, v.photos || []);
+    });
+  }
+  if (data.foodChecks) {
+    Object.entries(data.foodChecks).forEach(([k, v]) => lsSave('check-' + k, v));
+  }
+}
 function lsSave(key, val){ try{ localStorage.setItem('esp26_'+key, JSON.stringify(val)); }catch(e){} }
 function lsLoad(key, def){ try{ const v=localStorage.getItem('esp26_'+key); return v!==null?JSON.parse(v):def; }catch(e){ return def; } }
 
